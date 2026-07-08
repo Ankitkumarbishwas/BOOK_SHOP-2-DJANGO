@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body>
+    {% include "admin/admin_header.html" %}
+
+
+    <div class="w-full px-[10%] py-10">
+       <form action="" method="POST">
+
+        
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label for="">Genre Title</label>
+            <input type="text" name="title" class="w-full px-3 py-2 rounded border" id="">
+        </div>
+
+        <div class="mb-3">
+            <label for="">Genre description</label>
+            <textarea type="text" name="description" class="w-full px-3 py-2 rounded border" id="" rows="5"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <input type="submit" class="w-full px-3 py-2 bg-rose-600 text-white rounded" value="create genre">
+        </div>
+
+       </form>
+    </div>
+
+</body>
+
+</html>

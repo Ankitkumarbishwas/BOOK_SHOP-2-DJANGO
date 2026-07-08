@@ -1,0 +1,50 @@
+<div
+    class="border-b border-rose-700/20 bg-gradient-to-r from-rose-600 via-rose-500 to-rose-600 px-4 py-4 shadow-sm sm:px-6 lg:px-10">
+    <div class="mx-auto flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <a href="{% url 'home' %}" class="text-2xl font-semibold tracking-wide text-white">BookShop</a>
+
+        <form action="{% url 'search' %}" method="get"
+            class="flex w-full max-w-2xl items-center gap-2 rounded-full border border-white/30 bg-white/90 px-2 py-2 shadow-sm backdrop-blur-sm">
+            <input type="search" value="{% if search %} {{search}} {% endif %}" name="search"
+                class="w-full bg-transparent px-3 py-1 text-sm text-slate-700 outline-none placeholder:text-slate-400"
+                placeholder="Search by title, author or ISBN" id="">
+            <button type="submit"
+                class="rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700">
+                Go
+            </button>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-1 text-sm font-medium text-white/90">
+            <a href="{% url 'home' %}"
+                class="rounded-full px-3 py-2 transition hover:bg-white/15 hover:text-white">Home</a>
+            <a href="" class="rounded-full px-3 py-2 transition hover:bg-white/15 hover:text-white">Cart</a>
+
+
+            {% if request.user.is_authenticated %}
+
+            <span class="text-sm font-medium text-white/90">
+                {% if request.user.first_name %}
+                    {{request.user.first_name}}
+                {% else %}
+                    {{request.user.username}}
+                {% endif %}
+
+
+
+            </span>
+
+            <a href="{% url 'logout' %}"
+                    class="rounded-full px-3 py-2 transition hover:bg-white/15 hover:text-white">Logout</a>
+
+            {% else %}
+                <a href="{% url 'login' %}"
+                    class="rounded-full px-3 py-2 transition hover:bg-white/15 hover:text-white">Login</a>
+                <a href="{% url 'register' %}"
+                    class="rounded-full bg-white/15 px-3 py-2 transition hover:bg-white/20 hover:text-white">Register</a>
+
+            {% endif %}
+
+
+        </div>
+    </div>
+</div>
