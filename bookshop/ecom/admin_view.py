@@ -2,7 +2,7 @@ from django.shortcuts import redirect, render
 from .models import Genre,Book
 from django.contrib.auth.decorators import login_required
 
-@login_required
+@login_required()
 def admin_dashboard(req):
     data ={
         "genre" : Genre.objects.count(),
@@ -10,7 +10,7 @@ def admin_dashboard(req):
     }
     return render(req,"admin/dashboard.html",data)
 
-@login_required
+@login_required()
 def insert_genre(req):
     if req.method =="POST":
         g = Genre()
@@ -21,7 +21,7 @@ def insert_genre(req):
     
     return render(req, "admin/insert_genre.html")
 
-@login_required
+@login_required()
 def insert_book(req):
     data = {
         "genre" : Genre.objects.all()
@@ -41,21 +41,21 @@ def insert_book(req):
         return redirect(insert_book)
     return render(req, "admin/insert_book.html",data)
 
-@login_required
+@login_required()
 def manage_genre(req):
     data = {
         "genre" : Genre.objects.all()
     }
     return render(req, "admin/manage_genre.html", data)
 
-@login_required
+@login_required()
 def manage_books(req):
     data = {
         "books" : Book.objects.all()
     }
     return render(req, "admin/manage_books.html",data)
 
-@login_required
+@login_required()
 def delete_genre(req, id):
     data = {}
     try:
@@ -67,7 +67,7 @@ def delete_genre(req, id):
 
     return redirect(manage_genre)  
 
-@login_required
+@login_required()
 def delete_book(req, id):
     data = {}
     try:

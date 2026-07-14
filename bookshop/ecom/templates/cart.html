@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart | Book Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-rose-50 text-slate-800">
+    {% include "header.html" %}
+
+    <div class="flex flex-col lg:flex-row">
+        <aside
+            class="w-full lg:w-2/12 lg:min-h-screen border-b border-rose-200 bg-rose-100/90 lg:border-b-0 lg:border-r">
+            <div class="sticky top-0 p-4 sm:p-6">
+                <div class="mb-4">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.35em] text-rose-500">Browse</p>
+                    <h2 class="text-lg font-semibold text-rose-700">Genres</h2>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <a href="{% url 'home' %}"
+                        class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-rose-700 transition hover:bg-rose-200 hover:text-rose-900">
+                        <span>All Genre</span>
+                        <span class="text-base">›</span>
+                    </a>
+                    {% for g in genre %}
+                    <a href="{% url 'filterbyGenre' g.id %}"
+                        class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-rose-700 transition hover:bg-rose-200 hover:text-rose-900">
+                        <span>{{ g.title }}</span>
+                        <span class="text-base">›</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 px-6 py-8 sm:px-8 lg:px-12">
+            <section
+                class="relative overflow-hidden rounded-[2rem] border border-rose-200 bg-gradient-to-r from-rose-200 via-rose-100 to-rose-50 p-8 text-rose-800 shadow-sm sm:p-10">
+                <div
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.8),_transparent_45%)]">
+                </div>
+                <div class="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-[0.35em] text-rose-600">Your Basket</p>
+                        <h1 class="mt-3 text-3xl font-bold sm:text-4xl">Shopping Cart</h1>
+                        <p class="mt-3 max-w-2xl text-base text-rose-700/80">Review your selected books and continue
+                            your reading journey.</p>
+                    </div>
+                    <div
+                        class="inline-flex w-fit rounded-full bg-white/80 px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm">
+                        {{ order_items|length }} item{{ order_items|length|pluralize }}
+                    </div>
+                </div>
+            </section>
+
+            {% if order_items %}
+            <section class="mt-8 grid gap-6 lg:grid-cols-[1.6fr_0.8fr]">
+                <div class="space-y-4">
+                    {% for item in order_items %}
+                    <div
+                        class="flex flex-col gap-4 rounded-2xl border border-rose-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+                        <div class="h-24 w-full overflow-hidden rounded-xl border border-rose-200 bg-rose-50 sm:w-24">
+                            {% if item.book_id.cover_image %}
+                            <img src="{{ item.book_id.cover_image.url }}" alt="{{ item.book_id.title }}"
+                                class="h-full w-full object-cover">
+                            {% else %}
+                            <div class="flex h-full items-center justify-center text-sm text-rose-400">No image</div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1 flex flex-col gap-2">
+                            <h2 class="text-lg font-semibold text-slate-800">{{ item.book_id.title }}</h2>
+                            <p class="mt-1 text-sm text-rose-600">Qty: {{ item.qty }}</p>
+                            <div class="add flex gap-2">
+                                <a href="{% url 'addToCart' item.book_id.id %}"class="font-medium text-white bg-rose-600 px-3 py-1 rounded-lg hover:bg-rose-500 transition-colors">+</a>
+
+                                <a href="{% url 'removeFromCart' item.book_id.id %}"class="font-medium text-white bg-slate-600 px-3 py-1 rounded-lg hover:bg-slate-500 transition-colors">-</a>
+
+                                
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-semibold text-rose-700">₹{{ item.book_id.price }}</p>
+                            <p class="text-sm text-slate-500">Each</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm">
+                    <h2 class="text-xl font-semibold text-rose-700">Order Summary</h2>
+                    <div class="mt-4 space-y-3 text-sm text-slate-700">
+                        <div class="flex items-center justify-between">
+                            <span>Subtotal</span>
+                            <span>₹{{ total|default:0 }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Shipping</span>
+                            <span>Free</span>
+                        </div>
+                        <div
+                            class="flex items-center justify-between border-t border-rose-200 pt-3 text-base font-semibold text-slate-800">
+                            <span>Total</span>
+                            <span>₹{{ total|default:0 }}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'home' %}"
+                        class="mt-6 inline-flex w-full items-center justify-center rounded-full bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-700">
+                        Proceed to Checkout
+                    </a>
+                </div>
+            </section>
+            {% else %}
+            <div
+                class="mt-8 rounded-2xl border border-dashed border-rose-200 bg-rose-50 p-8 text-center text-rose-600 shadow-sm">
+                <h2 class="text-xl font-semibold">Your cart is empty</h2>
+                <p class="mt-2 text-sm">Add a few books from the homepage to get started.</p>
+                <a href="{% url 'home' %}"
+                    class="mt-5 inline-flex items-center justify-center rounded-full bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-700">
+                    Browse Books
+                </a>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+
+</html>

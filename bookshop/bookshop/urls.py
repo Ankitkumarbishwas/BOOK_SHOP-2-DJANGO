@@ -11,6 +11,9 @@ from ecom import views
 urlpatterns = [
     # public urls
     path("",views.homepage,name="home"),
+    path("add-to-cart/<int:book_id>/",views.addToCart,name="addToCart"),
+    path("remove-from-cart/<int:book_id>/",views.removeFromCart,name="removeFromCart"),
+    path("cart/",views.cart,name="cart"),
     path("login/",views.login,name="login"),
     path("logout/",views.logout,name="logout"),
     path("register/",views.register,name="register"),

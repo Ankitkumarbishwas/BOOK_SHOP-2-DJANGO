@@ -1,8 +1,10 @@
 from django.shortcuts import render,redirect
-from .models import Genre,Book
+from .models import Genre,Book,Coupon,Address,Order,OrderItem
 from django.db.models import Q
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+
+from django.contrib.auth.decorators import login_required
 # Create your views here.
 def homepage(req):
     data ={
@@ -78,3 +80,131 @@ def register(req):
 def logout(req):
     auth_logout(req)
     return redirect('home')
+
+@login_required()
+def addToCart(req, book_id):
+    try:
+        book = Book.objects.get(id=book_id)
+
+        order = Order.objects.filter(user_id=req.user, is_ordered=False).first()
+
+        if order:
+            order_item = OrderItem.objects.filter(user_id=req.user, book_id=book, Order_id=order, is_ordered=False).first()
+            if order_item:
+                order_item.qty += 1
+                order_item.save()
+            else:
+                OrderItem.objects.create(
+                    user_id=req.user,
+                    book_id=book,
+                    Order_id=order,
+                )
+        else:
+            order = Order.objects.create(user_id=req.user)
+            OrderItem.objects.create(
+                user_id=req.user,
+                book_id=book,
+                Order_id=order,
+            )
+
+        return redirect('cart')
+
+    except Book.DoesNotExist:
+        return redirect('home')
+
+
+# @login_required()
+# def cart(req):
+#     order = Order.objects.filter(user_id=req.user, is_ordered=False).first()
+#     order_items = OrderItem.objects.filter(user_id=req.user, Order_id=order, is_ordered=False).select_related('book_id') if order else []
+
+#     cart_items = []
+#     total = 0
+
+#     for item in order_items:
+#         price = item.book_id.price or 0
+#         total += price * item.qty
+#         cart_items.append({
+#             'id': item.book_id.id,
+#             'title': item.book_id.title,
+#             'price': price,
+#             'qty': item.qty,
+#             'cover_image': item.book_id.cover_image.url if item.book_id.cover_image else '',
+#         })
+
+#     data = {
+#         'genre': Genre.objects.all(),
+#         'cart_items': cart_items,
+#     }
+#     return render(req, 'cart.html', data)
+
+
+
+@login_required()
+def addToCart(req, book_id):
+    try:
+        book = Book.objects.get(id = book_id)
+
+        order = Order.objects.filter(user_id=req.user, is_ordered=False).first()
+
+        if order:
+            order_item = OrderItem.objects.filter(user_id=req.user,book_id=book,Order_id=order).first()
+            if order_item:
+                order_item.qty += 1
+                order_item.save()
+            else:
+                order_item = OrderItem()
+                order_item.user_id = req.user
+                order_item.book_id = book
+                order_item.Order_id = order
+                order_item.save()
+        else:
+            order = Order()
+            order.user_id = req.user
+            order.save()
+
+            order_item = OrderItem()
+            order_item.user_id = req.User
+            order_item.book_id = book
+            order_item.Order_id = order
+            order_item.save()
+        return redirect('cart')   
+     
+    except Book.DoesNotExist:
+        return redirect('cart')
+    
+    
+    
+@login_required()  
+def cart(req):
+    order = Order.objects.filter(user_id=req.user, is_ordered=False).first()
+    order_items = OrderItem.objects.filter(Order_id=order) if order else []
+
+    data ={
+        'genre': Genre.objects.all(),
+        'order_items': order_items,
+    }  
+    return render(req,"cart.html",data)
+
+
+
+@login_required()
+def removeFromCart(req, book_id):
+    try:
+        book = Book.objects.get(id=book_id)
+        order = Order.objects.filter(user_id=req.user, is_ordered=False).first()
+
+        if order:
+            order_item = OrderItem.objects.filter(user_id=req.user, book_id=book, Order_id=order).first()
+            if order_item:
+                if order_item.qty > 1:
+                    order_item.qty -= 1
+                    order_item.save()
+                else:    
+                    order_item.delete()
+        return redirect("cart")
+
+    except Book.DoesNotExist:
+        return redirect("cart")            
+
+
