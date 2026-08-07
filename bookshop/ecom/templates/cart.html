@@ -74,15 +74,17 @@
                             <h2 class="text-lg font-semibold text-slate-800">{{ item.book_id.title }}</h2>
                             <p class="mt-1 text-sm text-rose-600">Qty: {{ item.qty }}</p>
                             <div class="add flex gap-2">
-                                <a href="{% url 'addToCart' item.book_id.id %}"class="font-medium text-white bg-rose-600 px-3 py-1 rounded-lg hover:bg-rose-500 transition-colors">+</a>
+                                <a href="{% url 'addToCart' item.book_id.id %}"
+                                    class="font-medium text-white bg-rose-600 px-3 py-1 rounded-lg hover:bg-rose-500 transition-colors">+</a>
 
-                                <a href="{% url 'removeFromCart' item.book_id.id %}"class="font-medium text-white bg-slate-600 px-3 py-1 rounded-lg hover:bg-slate-500 transition-colors">-</a>
+                                <a href="{% url 'removeFromCart' item.book_id.id %}"
+                                    class="font-medium text-white bg-slate-600 px-3 py-1 rounded-lg hover:bg-slate-500 transition-colors">-</a>
 
-                                
+
                             </div>
                         </div>
                         <div class="text-right">
-                            <p class="text-lg font-semibold text-rose-700">₹{{ item.book_id.price }}</p>
+                            <p class="text-lg font-semibold text-rose-700">₹{{ item.getItemPrice }}</p>
                             <p class="text-sm text-slate-500">Each</p>
                         </div>
                     </div>
@@ -94,23 +96,63 @@
                     <div class="mt-4 space-y-3 text-sm text-slate-700">
                         <div class="flex items-center justify-between">
                             <span>Subtotal</span>
-                            <span>₹{{ total|default:0 }}</span>
+                            <span>₹{{ order.getSubTotal }}</span>
                         </div>
-                        <div class="flex items-center justify-between">
-                            <span>Shipping</span>
-                            <span>Free</span>
+
+                        <!-- getcoupon -->
+                        {% if order.coupon_id %}
+                        <div class="flex justify-between text-sm text-green-600">
+                            <span>Coupon Discount</span>
+                            <span class="font-medium text-green-600">-₹{{order.getCouponDiscount}}</span>
                         </div>
-                        <div
-                            class="flex items-center justify-between border-t border-rose-200 pt-3 text-base font-semibold text-slate-800">
-                            <span>Total</span>
-                            <span>₹{{ total|default:0 }}</span>
+                        {% endif %}
+
+                        <div class="mt-4 space-y-3 text-sm text-slate-700">
+                            <div class="flex items-center justify-between">
+                                <span>Tax (GST 18%)</span>
+                                <span>₹{{ order.getTotalTax }}</span>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <span>Shipping</span>
+                                <span>
+                                    {% if not order.getShippingCharge %}
+                                    Free
+                                    {% else %}
+                                    {{order.getShippingCharge}}
+                                    {% endif %}
+
+                                </span>
+                            </div>
+                            <div
+                                class="flex items-center justify-between border-t border-rose-200 pt-3 text-base font-semibold text-slate-800">
+                                <span>Total</span>
+                                <span>₹{{ order.getPaybleAmount }}</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'checkout' %}"
+                            class="mt-6 inline-flex w-full items-center justify-center rounded-full bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-700">
+                            Proceed to Checkout
+                        </a>
+                        <div class="mt-4 text-xs text-gray-500 text-center">
+                            <p>Taxes will be calculated at checkout if applicable.</p>
                         </div>
                     </div>
-                    <a href="{% url 'home' %}"
-                        class="mt-6 inline-flex w-full items-center justify-center rounded-full bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-700">
-                        Proceed to Checkout
-                    </a>
-                </div>
+                    <!--  coupon work -->
+                    {% if order.coupon_id %}
+                    <p class="px-3 text-center py-2">You applied <strong class="text-green-600">{{ order.coupon_id.code }}</strong>
+                        <a href="{% url 'removeCoupon' order.id %}" class="text-red-500 text-lg">Remove</a>
+                    </p>
+                    {% else %}
+                    <form action="{% url 'applyCoupon' %}" method="POST" class="p-2 mt-2">
+                        {% csrf_token %}
+                        <input type="text" name="code" id="" placeholder="Enter Coupon Code"
+                            class="w-full px-3 py-2 rounded border">
+
+                        <input type="submit" value="Apply"
+                            class="mt-6 inline-flex w-full items-center justify-center rounded-full bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-700">
+                    </form>
+                    {% endif %}
             </section>
             {% else %}
             <div

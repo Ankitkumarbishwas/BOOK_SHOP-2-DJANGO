@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Book Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        form p {
+            display: flex;
+            flex-direction: column;
+            margin-top: 10px;
+
+        }
+
+        form p input,
+        form p select {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px 5px;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-rose-50 text-slate-800">
+    {% include "header.html" %}
+
+    <div class="flex flex-col lg:flex-row">
+
+        <main class="flex-1 px-6 py-8 sm:px-8 lg:px-12">
+            <section
+                class="relative overflow-hidden rounded-[2rem] border border-rose-200 bg-gradient-to-r from-rose-200 via-rose-100 to-rose-50 p-8 text-rose-800 shadow-sm sm:p-10">
+                <div
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.8),_transparent_45%)]">
+                </div>
+                <div class="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-[0.35em] text-rose-600">Your Basket</p>
+                        <h1 class="mt-3 text-3xl font-bold sm:text-4xl">Checkout</h1>
+                        <p class="mt-3 max-w-2xl text-base text-rose-700/80">Review your selected books and continue
+                            your reading journey.</p>
+                    </div>
+                    <div
+                        class="inline-flex w-fit rounded-full bg-white/80 px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm">
+                        {{ order_items|length }} item{{ order_items|length|pluralize }}
+                    </div>
+                </div>
+            </section>
+
+            <form action="" method="POST" class="mt-5">
+                <div class="bg-white rounded-xl shadow-sm border border-rose-600 overflow-hidden flex flex-col gap-4 p-4">
+                    <h2 class="text-xl font-semibold text-rose-500 p-4">Saved Addresses</h2>
+                    <hr/>
+                    {% for address in addresses %}
+
+                    <label>
+                        <input type="radio" name="address_id" id="" class="hidden peer" value="{{address.id}}">
+                        <div class="bg-white border border-rose-600 rounded-lg peer-checked:bg-red-200 peer-checked:border-red-700 px-4 py-2 flex flex-col gap-2">
+                            <h2>{{address.fullname}}</h2>
+                            <h2>{{address.contact}}</h2>
+                            <h2>{{address.street}}</h2>
+                            <h2>{{address.city}}</h2>
+                            <h2>{{address.state}}</h2>
+                            <h2>{{address.pincode}}</h2>
+                            <h2>{{address.area}}</h2>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </form>
+            <div class="flex mt-10 gap-2">
+                <div class="address w-3/4 p-5 border border-rose-200 rounded-lg">
+                    <form action="" method="POST">
+                        {% csrf_token %}
+                        {{form.as_p}}
+                        <div class="mb-3">
+                            <input type="submit" value="Proceed to pay" name="" id=""
+                                class="bg-rose-600 text-white w-full px-3 py-4 rounded-lg mt-4">
+                        </div>
+                    </form>
+                </div>
+
+                <div class="w-1/4">
+                    <div class="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm">
+                        <h2 class="text-xl font-semibold text-rose-700">Order Summary</h2>
+                        <div class="mt-4 space-y-3 text-sm text-slate-700">
+                            <div class="flex items-center justify-between">
+                                <span>Subtotal</span>
+                                <span>₹{{ order.getSubTotal }}</span>
+                            </div>
+
+                            <!-- getcoupon -->
+                            {% if order.coupon_id %}
+                            <div class="flex justify-between text-sm text-green-600">
+                                <span>Coupon Discount</span>
+                                <span class="font-medium text-green-600">-₹{{order.getCouponDiscount}}</span>
+                            </div>
+                            {% endif %}
+
+                            <div class="mt-4 space-y-3 text-sm text-slate-700">
+                                <div class="flex items-center justify-between">
+                                    <span>Tax (GST 18%)</span>
+                                    <span>₹{{ order.getTotalTax }}</span>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <span>Shipping</span>
+                                    <span>
+                                        {% if not order.getShippingCharge %}
+                                        Free
+                                        {% else %}
+                                        {{order.getShippingCharge}}
+                                        {% endif %}
+
+                                    </span>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between border-t border-rose-200 pt-3 text-base font-semibold text-slate-800">
+                                    <span>Total</span>
+                                    <span>₹{{order.getPaybleAmount}}</span>
+                                </div>
+                            </div>
+                            <a href="{% url 'home' %}"
+                                class="mt-6 inline-flex w-full items-center justify-center rounded-full bg-rose-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-rose-700">
+                                Pay Now
+                            </a>
+                            <div class="mt-4 text-xs text-gray-500 text-center">
+                                <p>Taxes will be calculated at checkout if applicable.</p>
+                            </div>
+                        </div> 
+
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</body>
+
+</html>

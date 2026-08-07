@@ -3,8 +3,10 @@ from .models import Genre,Book,Coupon,Address,Order,OrderItem
 from django.db.models import Q
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-
 from django.contrib.auth.decorators import login_required
+from ecom.forms import AddressCheckoutForm
+from django.contrib.auth.decorators import login_required
+
 # Create your views here.
 def homepage(req):
     data ={
@@ -181,6 +183,7 @@ def cart(req):
     order_items = OrderItem.objects.filter(Order_id=order) if order else []
 
     data ={
+        'order' : order,
         'genre': Genre.objects.all(),
         'order_items': order_items,
     }  
@@ -205,6 +208,54 @@ def removeFromCart(req, book_id):
         return redirect("cart")
 
     except Book.DoesNotExist:
-        return redirect("cart")            
+        return redirect("cart")    
+
+@login_required()
+def applyCoupon(req):
+    if req.method == "POST":
+            code = req.POST.get("code")
+            try:
+                checkCoupon = Coupon.objects.get(code = code)
+
+                # now applying coupon
+                order = Order.objects.filter(user_id=req.user, is_ordered=False).first()
+                order.coupon_id = checkCoupon
+                order.save()
+                return redirect(cart)
+            
+            except Coupon.DoesNotExist:
+                return redirect(cart)
 
 
+@login_required()
+def removeCoupon(req, order_id):
+    try:
+        order = Order.objects.get(user_id=req.user, is_ordered=False, id=order_id)
+        
+        if order:
+            order.coupon_id = None 
+            order.save()
+            return redirect(cart)
+        
+        
+    except Order.DoesNotExist:
+        return redirect(cart)
+    
+
+def checkout(req):
+    form = AddressCheckoutForm(req.POST or None)
+    order = Order.objects.filter(user_id=req.user, is_ordered=False).first()
+    addresses = Address.objects.filter(user_id=req.user)
+
+    if req.method == "POST":
+        if form.is_valid():
+            data = form.save(commit=False)
+            data.user_id = req.user
+            data.save()
+
+            # update address id in order
+            order.address_id = data
+            order.save()
+            return redirect("checkout")
+
+    return render(req, "checkout.html",{"form":form,"order":order,"addresses": addresses })
